@@ -1,0 +1,15 @@
+[submodule "artwork-autopsy"]
+	path = artwork-autopsy
+	url = ../artwork-autopsy.git
+[submodule "vmctl-core"]
+	path = vmctl-core
+	url = ../vmctl-core.git
+[submodule "exhibition-vm-controller"]
+	path = exhibition-vm-controller
+	url = ../exhibition-vm-controller.git
+[submodule "wayback-mcp"]
+	path = wayback-mcp
+	url = ../wayback-mcp.git
+[submodule "docs"]
+	path = docs
+	url = ../vmctl-docs.git

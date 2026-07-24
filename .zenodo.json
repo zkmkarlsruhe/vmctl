@@ -1,0 +1,26 @@
+{
+  "title": "vmctl",
+  "description": "A platform for the conservation of born-digital and media art: automated analysis (artwork-autopsy), a research workbench for reviving works on period virtual machines, and gallery-safe exhibition playback. Developed at ZKM | Center for Art and Media Karlsruhe.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Schütze, Marc",
+      "affiliation": "ZKM | Center for Art and Media Karlsruhe",
+      "orcid": "0009-0007-0718-4251"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "digital art conservation",
+    "born-digital art",
+    "software preservation",
+    "emulation",
+    "virtual machines",
+    "museum technology"
+  ],
+  "grants": [
+    {
+      "id": "10.13039/501100000780::101045376"
+    }
+  ]
+}
