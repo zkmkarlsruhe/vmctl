@@ -15,20 +15,28 @@ submodules. `git clone --recursive` gets the whole set co-located (the
 `artwork-autopsy` / `research-vm-controller` → `vmctl-core` path deps resolve
 because the submodules sit as siblings).
 
+**Why "vmctl"?** The works come back to life inside *virtual machines* — faithful
+period computers — and every tool here *controls* one, so the family is named
+`vmctl` ("VM control"), after the Unix convention for control utilities
+(`systemctl`, `kubectl` → `vmctl`). The members share that root: the **Research VM
+Controller** (`rvmc`), the **Exhibition VM Controller** (`evmc`), and
+`artwork-autopsy`, all resting on the shared `vmctl-core` spine.
+
 **This is a roadmap as much as a release.** The pieces sit at different maturity.
 Take the status column below at face value: some parts are validated and ready to
-run, one is built but not yet proven end-to-end. We would rather tell you that than
+run, one is alpha with APIs still in flux. We would rather tell you that than
 have you find out.
 
 ## The arc
 
 Three stages carry **one** artwork through **one** system: **analysis → workbench →
 exhibition**. `artwork-autopsy` tears an unknown born-digital work apart and works out
-what it needs; `research-vm-controller` (rvmc — *roadmap, not in this clone*) turns that
+what it needs; `research-vm-controller` (rvmc) turns that
 into a revival on a period VM; `exhibition-vm-controller` (evmc) locks a verified result
 into a gallery-safe playback. `vmctl-core` is the shared spine, `docs` the shared
-knowledge, `wayback-mcp` the shared dead-server helper. A recursive clone brings the
-five published members; rvmc is tracked on vmctl.org until its first revival is proven.
+knowledge, `wayback-mcp` the shared dead-server helper, and `vmctl-guest-agent` the
+in-guest agent the controllers drive inside the period VMs. A recursive clone brings all
+seven members.
 
 ## Members
 
@@ -39,12 +47,12 @@ five published members; rvmc is tracked on vmctl.org until its first revival is 
 | `docs` | family docs — source for **docs.vmctl.org**; clone it and point an AI agent at it | **usable** — read it, or serve it |
 | `exhibition-vm-controller` | evmc — the exhibition/playback controller | **published** — already public |
 | `wayback-mcp` | shared MCP tool — web-archive resolution for dead-endpoint revival | **usable** — autopsy's archive side-car |
-| `research-vm-controller` | rvmc — the analysis→revival workbench controller | **roadmap** — built, but no full autonomous revival has run against a real work yet; described on **vmctl.org**, code not yet published |
+| `vmctl-guest-agent` | in-guest agent (agentbox) the controllers drive over virtio-serial/TCP/HTTP — per-OS forks, shared wire contract | **usable** — ships in every golden image |
+| `research-vm-controller` | rvmc — the analysis→revival workbench controller | **alpha** — published + deployed, in active use with proven revivals; APIs still in flux |
 
-> **rvmc is honest roadmap.** Every piece it depends on works individually, and we are
-> confident it will come together — but until a real artwork has been revived
-> end-to-end and verified, we report it as pending rather than claim it early. Follow
-> its progress on vmctl.org.
+> **rvmc is alpha.** It's published, deployed, and in active use, with revivals proven
+> end-to-end — but its APIs are still moving, so treat it as pre-release rather than
+> stable. Follow its progress on vmctl.org.
 
 ## Docs
 
@@ -59,11 +67,9 @@ each code submodule.
 
     git clone --recurse-submodules https://github.com/zkmkarlsruhe/vmctl.git
 
-A recursive clone brings the five published members co-located, so autopsy's `../vmctl-core`
+A recursive clone brings all seven members co-located, so autopsy's `../vmctl-core`
 path-dep and the `../wayback-mcp` side-car build resolve. To try the analysis:
 `cd vmctl/artwork-autopsy` and follow its [README](artwork-autopsy/README.md) Quickstart.
-`research-vm-controller` (rvmc) is **roadmap-only** — tracked on vmctl.org, not part of this
-release until its first end-to-end revival is proven.
 
 ## License
 

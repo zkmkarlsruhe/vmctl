@@ -1,0 +1,62 @@
+# vmctl superproject CI — auto-bump a family-member submodule pointer.
+#
+# Event-driven: when a family member's `main` advances (its own pipeline goes green),
+# the member fires a PIPELINE TRIGGER here with two variables:
+#   SUBMODULE = the submodule path (e.g. "vmctl-core")
+#   SHA       = the member's new main commit
+# This job re-points that one submodule and pushes the bump to the superproject's main.
+#
+# Single writer by design: only THIS job writes to the superproject, so the sensitive
+# write credential (SUPERPROJECT_WRITE_TOKEN) lives ONLY here — members hold just the
+# low-privilege trigger token. Concurrent bumps (several members merging at once) touch
+# different pointer lines, so a rebase-retry push resolves them without conflict.
+
+# Only ever build on a trigger — ordinary superproject pushes/MRs create NO pipeline
+# (no empty/red pipelines, and no loop: the auto-bump commit itself won't build).
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+    - when: never
+
+stages:
+  - bump
+
+auto-bump-submodule:
+  stage: bump
+  image:
+    name: alpine/git:latest
+    entrypoint: [""] # alpine/git's ENTRYPOINT is `git`; clear it so the shell runs the script
+  rules:
+    - if: '$SUBMODULE != "" && $SHA != ""'
+  variables:
+    GIT_STRATEGY: none # we clone the superproject ourselves, with the write token
+  script:
+    - |
+      set -eu
+      git config --global user.email "mutech-ci@zkm.de"
+      git config --global user.name "vmctl submodule bot"
+      REPO="https://oauth2:${SUPERPROJECT_WRITE_TOKEN}@git.zkm.de/${CI_PROJECT_PATH}.git"
+      git clone "$REPO" super
+      cd super
+      # guard: SUBMODULE must be a real submodule path declared in .gitmodules
+      if ! git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -qx "$SUBMODULE"; then
+        echo "refusing: '$SUBMODULE' is not a submodule of this superproject"; exit 1
+      fi
+      # point the submodule at the member's SHA (fetch its main; SHA is main tip or ancestor)
+      git submodule update --init "$SUBMODULE"
+      git -C "$SUBMODULE" fetch origin main
+      git -C "$SUBMODULE" checkout -q "$SHA"
+      git add "$SUBMODULE"
+      if git diff --cached --quiet; then
+        echo "pointer for $SUBMODULE already at ${SHA} — nothing to bump"; exit 0
+      fi
+      git commit -m "chore(ci): bump ${SUBMODULE} -> ${SHA} (auto)"
+      # rebase-retry push: a concurrent bump from another member may land first
+      pushed=""
+      for attempt in 1 2 3 4 5; do
+        if git push "$REPO" HEAD:main; then echo "pushed on attempt ${attempt}"; pushed=1; break; fi
+        echo "push rejected (attempt ${attempt}) — rebasing onto latest main"
+        git fetch "$REPO" main && git rebase FETCH_HEAD || git rebase --abort || true
+        sleep 2
+      done
+      if [ -z "$pushed" ]; then echo "push failed after retries"; exit 1; fi

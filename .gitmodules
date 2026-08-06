@@ -1,9 +1,12 @@
-[submodule "artwork-autopsy"]
-	path = artwork-autopsy
-	url = ../artwork-autopsy.git
 [submodule "vmctl-core"]
 	path = vmctl-core
 	url = ../vmctl-core.git
+[submodule "research-vm-controller"]
+	path = research-vm-controller
+	url = ../research-vm-controller.git
+[submodule "artwork-autopsy"]
+	path = artwork-autopsy
+	url = ../artwork-autopsy.git
 [submodule "exhibition-vm-controller"]
 	path = exhibition-vm-controller
 	url = ../exhibition-vm-controller.git
@@ -13,3 +16,6 @@
 [submodule "docs"]
 	path = docs
 	url = ../vmctl-docs.git
+[submodule "vmctl-guest-agent"]
+	path = vmctl-guest-agent
+	url = ../vmctl-guest-agent.git

@@ -1,4 +1,4 @@
-# Private notes never belong in the public tree.
+# Local scratch dir guard (contents now live in the vmctl-internal repo).
 internal/
 
 # Python / tooling cruft
@@ -6,3 +6,15 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# local scratch / tool artifacts (never tracked)
+.playwright-mcp/
+.debug-cycle/
+.claude/
+
+# external rvmc plugin repos (each is its own git repo under this sibling home;
+# rvmc's config.plugins_dir default points here) — NOT part of the superproject.
+plugins/
+
+# ad-hoc git worktrees agents add for parallel work (git worktree add wt-*).
+wt-*/
