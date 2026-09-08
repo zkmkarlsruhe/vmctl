@@ -24,8 +24,19 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Trees that belong to other stacks / are not Python-packaged family members.
-_SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", "dist", "build", "vendor"}
+def _tracked(sub: Path, path: Path) -> bool:
+    """Is `path` tracked by the submodule's git?
+
+    The only honest definition of "part of this repo". A working checkout also carries
+    gitignored trees that look exactly like the real thing — a vendored copy of a sibling
+    (docker/vendor-core.sh writes one), stale agent worktrees under .claude/, virtualenvs —
+    and walking those makes the suite test copies instead of the family.
+    """
+    r = subprocess.run(
+        ["git", "-C", str(sub), "ls-files", "--error-unmatch", str(path.relative_to(sub))],
+        capture_output=True,
+    )
+    return r.returncode == 0
 
 
 def _submodules() -> list[Path]:
@@ -38,11 +49,11 @@ def _submodules() -> list[Path]:
 
 
 def _find(pattern: str) -> list[Path]:
-    """Files matching `pattern` inside the checked-out submodules, skipping build/vendor trees."""
+    """Tracked files matching `pattern` inside the checked-out submodules."""
     out = []
     for sub in _submodules():
         for p in sub.rglob(pattern):
-            if not _SKIP_DIRS & set(p.relative_to(sub).parts):
+            if _tracked(sub, p):
                 out.append(p)
     return sorted(out)
 
