@@ -11,15 +11,39 @@
 # low-privilege trigger token. Concurrent bumps (several members merging at once) touch
 # different pointer lines, so a rebase-retry push resolves them without conflict.
 
-# Only ever build on a trigger — ordinary superproject pushes/MRs create NO pipeline
-# (no empty/red pipelines, and no loop: the auto-bump commit itself won't build).
+# Pipelines run on a member trigger (the pointer bump) and on the superproject's own
+# branches/MRs (the assembly checks). Each job's own rules keep it to the right one, so a
+# trigger pipeline is still just the bump and an ordinary push is still just the checks —
+# and the auto-bump commit itself only re-runs the checks, which push nothing, so no loop.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "trigger"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
     - when: never
 
 stages:
+  - check
   - bump
+
+# The assembled-checkout gate: the members each have their own suite, but nothing tested the
+# layout they are assembled INTO — which is where every finding of the 2026-09-08 installation
+# review lived (lock path drift, undiscoverable source package, a build context missing its
+# pinned sibling). Static checks over the recursive checkout: no builds, no daemon, ~1s.
+assembly:
+  stage: check
+  image: $CI_REGISTRY/dockerhub-cache/library/python:3.14-slim
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+    GIT_SUBMODULE_DEPTH: 1
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH || $CI_PIPELINE_SOURCE == "merge_request_event"'
+  before_script:
+    - pip install --no-cache-dir --quiet pytest pyyaml
+  script:
+    - pytest tests/test_assembly.py -q
 
 auto-bump-submodule:
   stage: bump

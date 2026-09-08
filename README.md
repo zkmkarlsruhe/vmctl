@@ -4,9 +4,13 @@
 [![ZKM Open Source](https://img.shields.io/badge/ZKM-Open%20Source-blue)](https://github.com/zkmkarlsruhe)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+**Agentic restoration, deterministic exhibition.**
+
 A platform for the conservation of born-digital and media art — automated analysis, a research
 workbench for reviving works on period virtual machines, and gallery-safe exhibition playback.
-Developed at **ZKM | Center for Art and Media Karlsruhe**.
+AI agents do the understanding and the revival work; what goes into the gallery is a frozen,
+reproducible machine with no model in the loop. Developed at
+**ZKM | Center for Art and Media Karlsruhe**.
 
 ## Overview
 
@@ -76,3 +80,22 @@ path-dep and the `../wayback-mcp` side-car build resolve. To try the analysis:
 MIT — a **ZKM Open-Source project**, Center for Art and Media Karlsruhe.
 Not affiliated with The Sleuth Kit's *Autopsy*; `artwork-autopsy` shares the
 forensic-dissection metaphor, not the codebase.
+
+## How this software was written: AI vibe-coded, on purpose
+
+**This codebase was written by AI agents, directed by one conservator at ZKM.** Not assisted, not
+autocompleted — the code, the tests and most of the documentation were produced by agents working
+from prompts and reviewed by a human.
+
+**Why.** Media-art conservation has an enormous surface and a tiny workforce: every work is a
+different decade, a different runtime, a different undocumented format. Covering that by hand, at
+the pace works are decaying, is not something a one-person team does. The honest comparison is not
+"AI-written tool vs. hand-written tool" — it is "this tool vs. no tool", while the disks keep
+failing.
+
+**What we do about the risk.** Facts are extracted deterministically and carry their evidence;
+coverage is reported honestly, including where a walk only got halfway; tests run on synthetic
+bytes rather than lucky fixtures; formats we reverse-engineer are written down so a finding can be
+re-derived by someone who does not trust us. Generated code still carries generated blind spots —
+so anything these tools assert about an artwork is a starting point for a conservator, never a
+verdict.
