@@ -19,3 +19,6 @@
 [submodule "vmctl-guest-agent"]
 	path = vmctl-guest-agent
 	url = ../vmctl-guest-agent.git
+[submodule "vmctl-web"]
+	path = vmctl-web
+	url = ../vmctl-web.git
